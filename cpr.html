@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>การทำ CPR เบื้องต้น</title>
+
+  <!-- เรียกใช้งาน Material Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+
+  <style>
+body {
+  font-family: 'Kanit', sans-serif;
+  margin: 0;
+  background-color: #e8f5f9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #37474f;
+}
+
+/* ส่วนหัว */
+.custom-header {
+  background-color: #0277bd;
+  color: white;
+  padding: 16px 0;
+  text-align: center;
+  width: 100%;
+  max-width: 700px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  position: relative;
+  z-index: 1000;
+}
+
+.custom-header a {
+  text-decoration: none;
+  color: white;
+  font-size: 18px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.custom-header a:hover {
+  color: #b3e5fc;
+}
+
+/* ปุ่มย้อนกลับ */
+.back-button {
+  background-color: #0277bd;
+  color: white;
+  font-size: 18px;
+  padding: 0px 0px;
+  border-radius: 12px;
+  text-decoration: none;
+  font-weight: bold;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow:
+    0 6px 12px rgba(2, 119, 189, 0.4),
+    0 0 12px 2px rgba(2, 119, 189, 0.6);
+  transition: all 0.3s ease;
+}
+
+.back-button:hover {
+  background-color: #01579b;
+  transform: translateY(-2px);
+}
+
+/* กล่องเนื้อหา */
+.cpr-guide {
+  background-color: #ffffff;
+  padding: 30px;
+  margin: 0px auto;
+  max-width: 700px;
+  border-radius: 16px;
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.12);
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+/* หัวข้อหลัก */
+.cpr-guide h1 {
+  font-size: 30px;
+  color: #1a237e;
+  text-align: center;
+  margin-bottom: 30px;
+  font-weight: 800;
+}
+
+/* รายการข้อแนะนำ */
+.cpr-guide p {
+  margin-bottom: 24px;
+}
+
+.cpr-guide strong {
+  color: #2e7d32;
+  font-weight: 600;
+}
+
+.cpr-guide em {
+  color: #0288d1;
+  font-style: normal;
+}
+
+/* หมายเหตุด้านล่าง */
+.cpr-guide .note {
+  margin-top: 40px;
+  font-style: italic;
+  font-size: 14px;
+  color: #555;
+  text-align: center;
+}
+
+.cpr-guide .note a {
+  color: #0288d1;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.cpr-guide .note a:hover {
+  text-decoration: underline;
+}
+
+/* ปรับให้อยู่ในกรอบ และชิดหัวเรื่อง */
+.cpr-header {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 30px; /* เพิ่มช่องว่างระหว่างปุ่มและหัวข้อ */
+}
+
+/* ถ้าต้องการให้ปุ่มอยู่ตรงกลาง */
+.cpr-header.center {
+  justify-content: center;
+}
+
+/* 🔽 เพิ่มตรงนี้ — แถบเมนูด้านล่าง */
+.bottom-navbar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  background-color: #01579b;
+  padding: 0px 0;
+  border-top: 0px solid #0288d1;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+  z-index: 999;
+  width: 101%;
+  max-width: 700px;
+  border-radius: 0px 0px 0 0;
+}
+
+.bottom-navbar a {
+  text-decoration: none;
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: color 0.3s;
+}
+
+.bottom-navbar a:hover {
+  color: #b3e5fc;
+}
+
+.bottom-navbar .material-icons {
+  font-size: 22px;
+  margin-bottom: 4px;
+}
+
+
+
+  </style>
+</head>
+
+<body>
+
+<div class="bottom-navbar">
+  <a href="index.html"><span class="material-icons">home</span>หน้าหลัก</a>
+  <a href="cpr.html"><span class="material-icons">favorite</span>วิธี CPR</a>
+</div>
+
+
+  <!-- เนื้อหา -->
+  <section class="cpr-guide">
+    <h2>🫀 การทำ CPR เบื้องต้น</h2>
+
+    <ol>
+      <p>
+        <strong>✅ 1. ตรวจสอบความปลอดภัย</strong><br />
+        ตรวจดูว่าบริเวณรอบตัวผู้ป่วยปลอดภัยหรือไม่ (เช่น ไม่มีไฟฟ้ารั่ว น้ำขัง ฯลฯ)<br />
+        เขย่าตัวหรือเรียกผู้ป่วยดังๆ: <em>“คุณครับ/คุณค่ะ เป็นอะไรไหม?”</em>
+      </p>
+
+      <p>
+        <strong>✅ 2. ตรวจการตอบสนองและการหายใจ</strong><br />
+        ถ้าไม่ตอบสนอง: ให้รีบขอความช่วยเหลือ<br />
+        สังเกตว่าหายใจปกติหรือไม่ (ดูหน้าอกกระเพื่อม)<br />
+        ถ้าไม่หายใจ หรือหายใจเฮือกๆ (agonal gasping) → <strong>เริ่ม CPR ทันที</strong>
+      </p>
+
+      <p>
+        <strong>✅ 3. โทรขอความช่วยเหลือ (1669)</strong><br />
+        โทรแจ้งสายด่วน <strong>1669</strong> (กู้ชีพฉุกเฉิน)<br />
+        ถ้ามีคนอยู่ด้วย ให้สลับกันทำ CPR หรือให้คนอื่นโทรแทน
+      </p>
+
+      <p>
+        <strong>✅ 4. เริ่มปั๊มหัวใจ (Chest Compression)</strong><br />
+        ให้ผู้ช่วยเหลือคุกเข่าอยู่ข้างลำตัวผู้ป่วย<br />
+        วางส้นมือข้างหนึ่งกลางอก (ตรงกระดูกหน้าอก)<br />
+        วางมืออีกข้างซ้อนบนมือแรก ประสานนิ้วมือไว้<br />
+        ใช้น้ำหนักจากแขนและไหล่ กดให้ลึก <strong>5–6 ซม.</strong> (ผู้ใหญ่)<br />
+        ความถี่: <strong>100–120 ครั้ง/นาที</strong><br />
+        ปล่อยให้หน้าอกเด้งกลับเต็มที่หลังแต่ละครั้ง<br />
+        <em>📌 ไม่ต้องเป่าปากถ้าไม่ชำนาญ → ปั๊มหัวใจก็ช่วยชีวิตได้</em>
+      </p>
+
+      <p>
+        <strong>✅ 5. ทำต่อเนื่องจนกว่ามีคนช่วย หรือ AED มาถึง</strong><br />
+        ถ้าเครื่อง AED (เครื่องกระตุกหัวใจไฟฟ้าอัตโนมัติ) มาถึง → เปิดใช้งานตามคำแนะนำของเครื่อง<br />
+        ทำ CPR ต่อเนื่องจนกว่าผู้ป่วยจะฟื้น, หายใจได้เอง หรือทีมแพทย์มาถึง
+      </p>
+    </ol>
+
+    <p class="note">
+      📌 <strong>วิดีโอ CPR เบื้องต้น:</strong>
+      <a href="https://youtu.be/iMyW4d4UNGU?si=zJDRzKQoGbNFsfLt" target="_blank">
+        คลิกชมวิดีโอบน YouTube
+      </a>
+    </p>
+  </section>
+
+</body>
+</html>

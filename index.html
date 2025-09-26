@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPR Project</title>
+
+  <!-- Google Fonts & MDL -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="https://code.getmdl.io/1.3.0/material.indigo-pink.min.css">
+  <script defer src="https://code.getmdl.io/1.3.0/material.min.js"></script>
+
+  <!-- TensorFlow & Teachable Machine Pose -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.3.1/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/pose@0.8/dist/teachablemachine-pose.min.js"></script>
+
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700&display=swap');
+
+/* Body */
+body {
+  font-family: 'Kanit', sans-serif;
+  margin: 0;
+  background-color: #e8f5f9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+}
+
+/* กล่องหลัก */
+main {
+  padding: 0px 30px;
+  text-align: center;
+  width: 500px;
+  max-width: 95vw;
+  background-color: #ffffff;
+  border-radius: 0px;
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* หัวข้อ */
+h3 {
+  margin-bottom: 24px;
+  font-weight: 2000;
+  font-size: 32px;
+  color: #1a237e; /* น้ำเงินเข้ม */
+}
+
+/* ค่าเฉลี่ย */
+#average-container {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 30px;
+  color: #455a64; /* เทาน้ำเงิน */
+}
+
+.button-group {
+  display: flex;
+  gap: 20px;
+  margin-top: 40px;      /* ⬅️ เพิ่มบรรทัดนี้เพื่อขยับลง */
+  margin-bottom: 40px;
+  width: 100%;
+  justify-content: center;
+}
+
+
+.button-group button {
+  flex: 1;
+  padding: 10px 0;
+  font-size: 18px;
+  background-color: #0277bd; /* ฟ้าเข้ม */
+  color: white;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow:
+    0 6px 12px rgba(2, 119, 189, 0.4),
+    0 0 12px 2px rgba(2, 119, 189, 0.6);
+  transition: background-color 0.3s ease, transform 0.2s;
+  user-select: none;
+
+  position: relative;
+  overflow: hidden;
+  z-index: 0;
+}
+
+/* ปุ่ม:hover */
+.button-group button:hover {
+  background-color: #01579b;
+  box-shadow:
+    0 0 8px 2px #4fc3f7,
+    0 0 16px 4px #81d4fa,
+    0 0 24px 6px #b3e5fc;
+  transform: translateY(-2px);
+  animation: flickerGlow 1.2s infinite alternate;
+}
+
+/* เส้นแสงหลัก */
+.button-group button::before,
+.button-group button::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(
+    120deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.8) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-25deg);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* เส้นแสงแรก */
+.button-group button::before {
+  left: -50%;
+}
+
+/* เส้นแสงที่สอง */
+.button-group button::after {
+  left: -70%;
+  width: 30%;
+  opacity: 0.6;
+  filter: drop-shadow(0 0 6px white);
+}
+
+/* แอนิเมชันแสงวิ่ง */
+.button-group button:hover::before {
+  animation: shineFast 0.6s infinite;
+}
+
+.button-group button:hover::after {
+  animation: shineFaster 0.4s infinite;
+}
+
+/* แสงวิ่งเร็วปานกลาง */
+@keyframes shineFast {
+  0% { left: -50%; }
+  100% { left: 150%; }
+}
+
+/* แสงวิ่งเร็วมาก */
+@keyframes shineFaster {
+  0% { left: -70%; }
+  100% { left: 170%; }
+}
+
+/* เพิ่มฟลิกเกอร์แสงวูบวาบ */
+@keyframes flickerGlow {
+  0% {
+    box-shadow:
+      0 0 6px 1px #4fc3f7,
+      0 0 12px 3px #81d4fa,
+      0 0 18px 4px #b3e5fc;
+  }
+  100% {
+    box-shadow:
+      0 0 10px 4px #29b6f6,
+      0 0 20px 6px #4fc3f7,
+      0 0 30px 8px #81d4fa;
+  }
+}
+
+/* นับถอยหลัง */
+#countdown {
+  font-size: 28px;
+  color: #d32f2f;
+  margin-bottom: 30px;
+  font-weight: 700;
+  min-height: 40px;
+  text-shadow: 0 1px 2px rgba(211, 47, 47, 0.3);
+}
+
+/* กล้อง */
+#webcam-container canvas {
+  margin-top: 20px;
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(33, 150, 243, 0.25);
+  width: 100%;
+  max-width: 480px;
+  border: 5px solid #4dd0e1; /* ขอบฟ้าอมเขียว */
+}
+
+/* ตัวอักษรแสดงผล */
+#label-container {
+  margin-top: 40px;
+  font-size: 22px;
+  font-weight: 600;
+  color: #2e3b4e;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  word-break: break-word;
+}
+
+/* กราฟแถบ */
+.progress-bar-container {
+  margin-bottom: 16px;
+  width: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.progress-bar {
+  height: 24px;
+  background-color: #cfd8dc;
+  border-radius: 8px;
+  overflow: hidden;
+  flex: 1; /* ให้ขยายเต็มพื้นที่ที่เหลือ */
+}
+
+.progress-label {
+  font-weight: bold;
+  min-width: 40px;
+  text-align: right;
+}
+
+.progress-percent {
+  font-size: 16px;
+  min-width: 40px;
+  text-align: left;
+  font-weight: 600;
+  color: #333;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  transition: width 1.5s ease;
+  background-color: #26a69a;
+  border-radius: 8px 0 0 8px;
+}
+
+.progress-text {
+  margin-top: 6px;
+  font-size: 14px;
+  text-align: right;
+}
+
+/* header */
+.custom-header {
+  background-color: #0277bd;
+  color: white;
+  padding: 0px 0px;
+  border-radius: 0 0 0px 0px;
+  max-width: 560px;
+  width: 105vw;
+  height: 70px;
+  margin: 0 auto;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  position: relative;
+  top: 0;
+  z-index: 1000;
+}
+
+.custom-header .mdl-layout__header-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center; /* จัดกลาง */
+}
+
+.custom-header .logo {
+  position: absolute;
+  left: -10px;
+  height: 70px;
+  width: auto;
+}
+
+.custom-header .mdl-layout-title {
+  font-size: 24px;
+  font-weight: 500;
+  height:   auto;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ผลลัพธ์ */
+.result-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 40px;
+}
+
+/* 🔵 เมนูด้านล่างภายในกล่อง */
+.bottom-navbar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;                           /* เริ่มต้นจากกึ่งกลาง */
+  transform: translateX(-50%);         /* ขยับกลับครึ่งนึง เพื่อให้จัดกลางจริง */
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  background-color: #01579b;
+  padding: 0px 0;
+  border-top: 0px solid #0288d1;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+  z-index: 999;
+  width: 101%;                          /* กว้างเท่าที่ต้องการ (เช่น 90% ของจอ) */
+  max-width: 700px;                    /* จำกัดความกว้างสูงสุด */
+  border-radius: 0px 0px 0 0;        /* มุมโค้งด้านบน (ใส่หรือไม่ใส่ก็ได้) */
+}
+
+.bottom-navbar a {
+  text-decoration: none;
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: color 0.3s;
+}
+
+.bottom-navbar a:hover {
+  color: #b3e5fc;
+}
+
+.bottom-navbar .material-icons {
+  font-size: 22px;
+  margin-bottom: 4px;
+}
+
+
+
+
+
+  </style>
+  
+</head>
+
+<body>
+
+  
+
+ <audio id="wrongPoseAudio" src="x/xsound.mp3" preload="auto"></audio>
+
+
+<body>
+
+<header class="custom-header">
+  <div class="mdl-layout__header-row">
+    <span class="mdl-layout-title">โปรแกรมตรวจเช็คการทำ CPR</span>
+    <img src="ut.png" alt="Logo" class="logo" />
+  </div>
+</header>
+
+
+  <!-- 🟢 กล่องแอป -->
+  <main class="mdl-layout__content">
+    <div class="button-group">
+      <button onclick="init()">📷 Start</button>
+      <button onclick="stopWebcam()">🛑 Stop</button>
+    </div>
+    <div id="countdown"></div>
+    <div id="webcam-container"><canvas id="canvas"></canvas></div>
+    <div id="label-container"></div>
+    <div id="average-container"></div>
+
+<!-- 🔵 เมนูแถบล่างภายในกล่อง -->
+ 
+<nav class="bottom-navbar">
+  <a href="index.html">
+    <span class="material-icons">home</span>
+    หน้าหลัก
+  </a>
+  <a href="cpr.html">
+    <span class="material-icons">favorite</span>
+    วิธี CPR
+  </a>
+</nav>
+
+
+    </main>
+  </div>
+
+  
+
+  <script>
+
+    let lastSitPercent = 0;
+    let lastStandPercent = 0;
+
+
+    let isRunning = false;
+
+const filteredCprPose = {
+  keypoints: [
+    { position: { x: 200, y: 120 }, score: 1 }, // Head
+    { position: { x: 220, y: 140 }, score: 1 }, // Neck
+    { position: { x: 220, y: 180 }, score: 1 }, // Left Shoulder
+    { position: { x: 220, y: 220 }, score: 1 }, // Left Elbow
+    { position: { x: 220, y: 260 }, score: 1 }, // Left Wrist
+    { position: { x: 240, y: 160 }, score: 1 }, // Right Shoulder
+
+    // 💡 Hip, Knee, Ankle ขาซ้าย (งอไปข้างหลัง)
+    { position: { x: 260, y: 200 }, score: 1 }, // Left Hip
+    { position: { x: 270, y: 230 }, score: 1 }, // Left Knee
+    { position: { x: 250, y: 270 }, score: 1 }, // Left Ankle
+
+    // 💡 Hip, Knee, Ankle ขาขวา (งอไปข้างหลัง)
+    { position: { x: 240, y: 200 }, score: 1 }, // Right Hip
+    { position: { x: 230, y: 230 }, score: 1 }, // Right Knee
+    { position: { x: 210, y: 270 }, score: 1 }, // Right Ankle
+  ]
+};
+
+
+
+
+
+
+
+    const URL = "./my_model/"; // เปลี่ยน path ตามโมเดลของคุณ
+    let model, webcam, ctx, labelContainer, maxPredictions;
+    let animationId, countdownTimer, captureTimer;
+    let sitCount = 0, standCount = 0;
+
+    async function init() {
+      const modelURL = URL + "model.json";
+      const metadataURL = URL + "metadata.json";
+
+      model = await tmPose.load(modelURL, metadataURL);
+      maxPredictions = model.getTotalClasses();
+
+      const size = 500;
+      webcam = new tmPose.Webcam(size, size, true);
+      await webcam.setup();
+
+      const canvas = document.getElementById("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      ctx = canvas.getContext("2d");
+
+      labelContainer = document.getElementById("label-container");
+      labelContainer.innerHTML = "";
+
+      let countdownTime = 10;
+      const countdownEl = document.getElementById("countdown");
+      countdownEl.textContent = `เริ่มใน ${countdownTime} วินาที`;
+
+      // แก้ไขตอนแสดงข้อความใน countdownTimer และ captureTimer
+
+countdownTimer = setInterval(() => {
+  countdownTime--;
+  if (countdownTime > 0) {
+    countdownEl.textContent = `เริ่มใน ${countdownTime} วินาที`;
+    countdownEl.classList.remove("small-text");
+  } else {
+    clearInterval(countdownTimer);
+    countdownEl.textContent = "เริ่มจับภาพแล้ว (30 วินาที)";
+    
+    startCapture();
+  }
+}, 1000);
+
+    }
+
+async function startCapture() {
+  sitCount = 0;
+  standCount = 0;
+
+  await webcam.play();
+  isRunning = true;
+  loop();
+
+  let captureTimeLeft = 30;
+  const countdownEl = document.getElementById("countdown");
+
+  captureTimer = setInterval(() => {
+    if (captureTimeLeft > 0) {
+      countdownEl.textContent = `จับภาพต่ออีก ${captureTimeLeft} วินาที`;
+      countdownEl.classList.remove("small-text");
+      captureTimeLeft--;
+    } else {
+      clearInterval(captureTimer);
+      stopWebcam();
+
+      const audio = document.getElementById("wrongPoseAudio");
+      if (audio) {
+        audio.pause();
+        audio.currentTime = 0;
+      }
+
+      calculateAverage();
+      countdownEl.textContent = "⏱️ จับภาพเสร็จแล้ว (30 วินาที)";
+      countdownEl.classList.add("small-text");
+    }
+  }, 1000);
+}
+
+
+let lastPlayed = 0; // เก็บเวลาที่เล่นเสียงล่าสุด ข้างนอกฟังก์ชัน
+
+async function predict() {
+  const { pose, posenetOutput } = await model.estimatePose(webcam.canvas);
+  const prediction = await model.predict(posenetOutput);
+
+  // ✅ เคลียร์ labelContainer เฉพาะตอนจับภาพเท่านั้น
+  if (isRunning) {
+    labelContainer.innerHTML = "";
+  }
+
+  let highestProb = 0;
+  let predictedClass = "";
+
+  for (let i = 0; i < maxPredictions; i++) {
+    const className = prediction[i].className.toLowerCase();
+    const prob = prediction[i].probability;
+
+    // ✨ เก็บค่าท่าถูกและท่าผิดไว้รวม
+    if (className === "wrong") sitCount += prob;
+    if (className === "correct") standCount += prob;
+
+    if (prob > highestProb) {
+      highestProb = prob;
+      predictedClass = className;
+    }
+
+    // ✅ แสดงผล real-time เฉพาะตอนกำลังจับภาพ
+    if (isRunning) {
+  const container = document.createElement("div");
+  container.className = "progress-bar-container";
+
+  const label = document.createElement("div");
+  label.className = "progress-label";
+  label.textContent = className === "wrong" ? "ผิด" : "ถูก";
+
+  const barWrapper = document.createElement("div");
+  barWrapper.style.flex = "1";
+  barWrapper.style.display = "flex";
+  barWrapper.style.alignItems = "center";
+
+  const progressBar = document.createElement("div");
+  progressBar.className = "progress-bar";
+
+  const progressBarFill = document.createElement("div");
+  progressBarFill.className = "progress-bar-fill";
+  progressBarFill.style.width = (prob * 100).toFixed(0) + "%";
+  progressBarFill.style.backgroundColor = className === "wrong" ? "#e53935" : "#4caf50";
+
+  progressBar.appendChild(progressBarFill);
+  barWrapper.appendChild(progressBar);
+
+  const percentLabel = document.createElement("div");
+  percentLabel.className = "progress-percent";
+  percentLabel.textContent = `${(prob * 100).toFixed(0)}%`;
+
+  container.appendChild(label);
+  container.appendChild(barWrapper);
+  container.appendChild(percentLabel);
+
+  labelContainer.appendChild(container);
+}
+
+  }
+
+  // 🔊 เสียงเตือนเมื่อท่าผิด
+  const audio = document.getElementById("wrongPoseAudio");
+  const cooldown = 2000;
+
+  if (predictedClass === "wrong") {
+    const now = Date.now();
+    if (now - lastPlayed > cooldown) {
+      if (audio) {
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+        lastPlayed = now;
+      }
+    }
+  } else {
+    if (audio && !audio.paused) {
+      audio.pause();
+      audio.currentTime = 0;
+    }
+  }
+
+  drawPose(pose, predictedClass === "wrong");
+}
+
+
+
+
+function calculateAverage() {
+  const totalSit = sitCount;
+  const totalStand = standCount;
+  const total = totalSit + totalStand;
+
+  if (total > 0) {
+    lastSitPercent = (totalSit / total) * 100;
+    lastStandPercent = (totalStand / total) * 100;
+  } else {
+    lastSitPercent = 0;
+    lastStandPercent = 0;
+  }
+
+  // 🔁 ใช้ labelContainer แสดง bar เฉลี่ย
+  labelContainer.innerHTML = "";
+
+  const averageBars = [
+    { label: "ท่าถูก", percent: lastStandPercent, color: "#4caf50" },
+    { label: "ท่าผิด", percent: lastSitPercent, color: "#e53935" },
+  ];
+
+  averageBars.forEach(({ label, percent, color }) => {
+  const container = document.createElement("div");
+  container.className = "progress-bar-container";
+
+  const textLabel = document.createElement("div");
+  textLabel.className = "progress-label";
+  textLabel.textContent = label;
+
+  const barWrapper = document.createElement("div");
+  barWrapper.style.flex = "1";
+  barWrapper.style.display = "flex";
+  barWrapper.style.alignItems = "center";
+
+  const progressBar = document.createElement("div");
+  progressBar.className = "progress-bar";
+
+  const progressBarFill = document.createElement("div");
+  progressBarFill.className = "progress-bar-fill";
+  progressBarFill.style.width = `${percent.toFixed(0)}%`;
+  progressBarFill.style.backgroundColor = color;
+
+  progressBar.appendChild(progressBarFill);
+  barWrapper.appendChild(progressBar);
+
+  const percentLabel = document.createElement("div");
+  percentLabel.className = "progress-percent";
+  percentLabel.textContent = `${percent.toFixed(0)}%`;
+
+  container.appendChild(textLabel);
+  container.appendChild(barWrapper);
+  container.appendChild(percentLabel);
+
+  labelContainer.appendChild(container);
+});
+
+
+  
+}
+
+
+
+function drawPose(pose, isWrong = false) {
+  if (!webcam.canvas) return;
+
+  ctx.drawImage(webcam.canvas, 0, 0);
+
+  if (!isWrong) return;
+
+  const img = new Image();
+  img.src = '';
+
+  img.onload = () => {
+    const canvasWidth = webcam.canvas.width;
+    const canvasHeight = webcam.canvas.height;
+
+    const imageWidth = 200;   // ขนาดภาพที่ต้องการ
+    const imageHeight = 260;
+
+    // คำนวณให้อยู่ตรงกลาง
+    const x = (canvasWidth - imageWidth) / 2;
+    const y = (canvasHeight - imageHeight) / 2;
+
+    ctx.drawImage(img, x, y, imageWidth, imageHeight);
+  };
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+async function loop() {
+  if (!isRunning) return;  // ถ้าไม่รันแล้ว หยุด loop
+
+  webcam.update();
+  await predict();
+  animationId = requestAnimationFrame(loop);
+}
+
+function stopWebcam() {
+  isRunning = false;  // ตั้งค่าว่าให้หยุด loop
+
+  if (webcam && webcam.stop) webcam.stop();
+  if (animationId) cancelAnimationFrame(animationId);
+  if (countdownTimer) clearInterval(countdownTimer);
+  if (captureTimer) clearInterval(captureTimer);
+
+  const audio = document.getElementById("wrongPoseAudio");
+  if (audio) {
+    audio.pause();
+    audio.currentTime = 0;
+  }
+}
+
+
+
+  </script>
+</body>
+</html>
+
